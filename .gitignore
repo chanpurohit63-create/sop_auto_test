@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/
+*.py[cod]
+generated_history.csv
+gemini_analysis.txt
+*_history.csv
+existing_history*.csv
+*_analysis.txt
+*_history_status.txt
+scalping_strategy_discovery.json
+images/

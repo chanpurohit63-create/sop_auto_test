@@ -1,0 +1,12 @@
+Model: Scalping
+New script: ANG_BANKNIFTY_mly_Ft_051633
+Selected history rows: 1
+Generated trade rows: 1
+CSV: generated_history.csv
+Target validation: PASS
+Trade side: BUY
+Configured target offset: 10
+Entry Price: 55844
+Expected Target: 55854
+Generated Target: 55854
+Gemini analysis: gemini_analysis.txt
