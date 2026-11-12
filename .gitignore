@@ -5,6 +5,7 @@ __pycache__/
 .pytest_cache/
 *.py[cod]
 generated_history.csv
+generate history.txt
 gemini_analysis.txt
 *_history.csv
 existing_history*.csv
