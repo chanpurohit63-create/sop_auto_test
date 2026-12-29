@@ -36,11 +36,11 @@ def _prompt_manual_captcha() -> None:
 
 
 def login(page, timeout_seconds: int = 120) -> None:
-    username = os.getenv("SOPTOOLS_USERNAME") or input("SOPTools username: ")
+    username = (os.getenv("SOPTOOLS_USERNAME") or input("SOPTools username: ")).strip()
     password = os.getenv("SOPTOOLS_PASSWORD") or getpass.getpass(
         "SOPTools password: "
     )
-    if not username.strip() or not password:
+    if not username or not password:
         raise ValueError("SOPTools username and password are required.")
 
     page.goto(BASE_URL)
@@ -60,7 +60,7 @@ def login(page, timeout_seconds: int = 120) -> None:
             LOGIN_SUCCESS_URL,
             timeout=timeout_seconds * 1000,
         )
-    except PlaywrightTimeoutError as error:
+    except (PlaywrightTimeoutError, AssertionError):
         raise TimeoutError(
             f"SOPTools login did not complete within {timeout_seconds} seconds."
         ) from None

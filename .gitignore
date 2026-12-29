@@ -13,3 +13,6 @@ existing_history*.csv
 *_history_status.txt
 scalping_strategy_discovery.json
 images/
+audit_reports/
+current_script_scalping_latest.json
+application_readonly_latest.json

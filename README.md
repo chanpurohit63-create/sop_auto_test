@@ -5,7 +5,8 @@ Automated trading workflow for browsing the Tradestreet SOPTools app, creating a
 ## What this project does
 
 - Logs in to the Tradestreet SOPTools portal with Playwright
-- Adds a script for a configured trade side and target offset
+- Opens Dashboard > Current Script and selects the strategy from `settings.py`
+- Adds a Scalping Bot script for the configured trade side and target offset
 - Waits for script activation
 - Generates historical trade data for the target script
 - Stores CSV output and status text in the project folder
@@ -46,7 +47,9 @@ GEMINI_API_KEY=your_api_key_here
 GEMINI_MODEL=gemini-2.5-flash
 ```
 
-## Run the flow
+## Run the automated trading flow
+
+> **This is not the read-only bug audit.** `main.py` creates and continues a script and may generate trade history. Keep it separate from exploratory testing.
 
 ```bash
 python main.py
@@ -54,8 +57,52 @@ python main.py
 
 This will create or update generated CSV and analysis artifacts in the project directory.
 
+## Run the read-only SDET audit
+
+Use the audit for exploratory testing, including when switching to another authorized SOPTools account. It prompts for that account's username/password (or accepts `SOPTOOLS_USERNAME` and `SOPTOOLS_PASSWORD` from the process environment). Do not put credentials in source files or reports. If CAPTCHA appears, complete it in the visible browser. To ensure PowerShell prompts instead of reusing credentials from this terminal, clear those variables first:
+
+```powershell
+Remove-Item Env:SOPTOOLS_USERNAME, Env:SOPTOOLS_PASSWORD -ErrorAction SilentlyContinue
+python audit_current_script.py
+```
+
+The audit exercises **Dashboard > Current Script > configured strategy > Add Script**, inspects the Scalping form, and records DOM/selector drift, duplicate IDs, missing programmatic form labels, browser JavaScript/console errors, failed requests, and server errors. It does **not** click Add/Submit on the form, edit, continue, or delete a script, or enable Live Trading.
+
+- `current_script_scalping_latest.json` is the latest run.
+- `audit_reports/current_script/<run-id>/report.json` preserves each completed or failed run; previous runs are not overwritten.
+- Set a different archive location with `--archive-dir PATH`, or a different latest-report path with `--output PATH`.
+- Dynamic exchange/symbol/expiry options can vary between accounts and market sessions; review those drift findings before treating them as defects.
+- This baseline currently audits the **Scalping Bot** form only. Other strategy forms need their own verified inventories before expanding coverage.
+- Reports are local generated evidence and are Git-ignored. Review them before sharing because even metadata can identify an account or environment.
+
+## Run the application-wide read-only audit
+
+The approved application-wide audit checks the 14 observed sidebar routes, Dashboard tabs, all five Current Script strategy tabs, four available non-submitting script forms, and the Backtest subviews. It captures masked screenshots and sanitized UI metadata; it does not read input values or table row contents.
+
+```powershell
+python audit_application.py
+```
+
+The runner only navigates routes/tabs and opens the Add Script forms for inspection. It never submits a form. It does not activate row actions, Live Trading, the simulator, purchases, ticket creation, or account settings.
+
+- `READ_ONLY_TEST_EXECUTION_REPORT.md` contains the latest detailed execution summary.
+- `application_readonly_latest.json` contains the latest structured run.
+- `audit_reports/application_readonly/<run-id>/report.json` archives each run and stores masked screenshots.
+- Use `python -m unittest discover -v` to run offline regression tests without logging in.
+- A route can be marked partial when the app exposes a loading/empty state or its page heading is not yet verified. Review the archived screenshot and diagnostics; do not infer missing controls.
+
+Run offline regression tests without logging in:
+
+```powershell
+python -m unittest discover -v
+```
+
 ## Notes
 
 - The workflow is designed around the external Tradestreet SOPTools web app and may require valid credentials and a live market session.
 - Generated CSV and analysis files are ignored by Git to avoid committing local output and secrets.
 - Some tests exercise end-to-end browser actions against the live site and may fail when the site is unavailable or a script does not exist yet.
+- `STRATEGY_TAB` defaults to `Scalping Bot`. The current configured trade-side and target-offset form workflow only supports Scalping Bot; other strategy forms are detected and left unsubmitted until their field mappings are implemented. The inspected ChartingPlatform page does not currently expose an Add Script button.
+- Script creation explicitly selects and verifies `Mock Trade`. `DELETE_SCRIPT_AFTER_RUN` defaults to `False`.
+- `current_script_scalping_inventory.json` is the UI baseline. The live DOM has a confirmed duplicate ID on the Working Day selector (`multiSelection`). The audit also checks control labels and browser/network errors without recording script-row values.
+- An earlier Edit workflow run reported `Exit Day` reverting to `Intraday` after a successful update; the tester has manually verified this. Reproduce it with the app team's known-safe test script before treating it as an account-independent regression.

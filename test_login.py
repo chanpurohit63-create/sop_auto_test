@@ -62,6 +62,13 @@ class LoginTests(unittest.TestCase):
             timeout=45000,
         )
 
+    def test_strips_username_whitespace_before_filling(self):
+        self.captcha_elements.count.return_value = 0
+        with patch.dict(os.environ, {"SOPTOOLS_USERNAME": "  test-user  "}):
+            login_module.login(self.page)
+
+        self.page.fill.assert_any_call('input[name="username"]', "test-user")
+
     def test_login_timeout_raises_safe_timeout_message(self):
         self.captcha_elements.count.return_value = 0
         self.expectation.to_have_url.side_effect = PlaywrightTimeoutError(

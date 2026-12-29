@@ -1,0 +1,1139 @@
+{
+  "schema_version": 1,
+  "discovery_date": "2026-12-29",
+  "application": "SOPTOOLS",
+  "scope": {
+    "mode": "authenticated, read-only UI discovery",
+    "observation_methods": [
+      "Live browser navigation",
+      "Visible DOM and accessibility snapshots",
+      "Same-origin resource timing names",
+      "Masked screenshots"
+    ],
+    "actions_not_performed": [
+      "No form submission",
+      "No script creation, edit, continue, or deletion",
+      "No JoinTrade or trade action",
+      "Live Trading was not enabled",
+      "No purchase, ticket creation, account setting change, or simulator run"
+    ],
+    "limitations": [
+      "Some modules remained in loading or skeleton states.",
+      "The Tech Pattern screen was not captured or fully verified.",
+      "Most route-specific URL hashes were not retained; navigation paths use observed UI labels instead.",
+      "Network response bodies and reliable per-module endpoint mapping were not inspected.",
+      "Unopened global menu destinations are recorded as labels only; their contents are unknown.",
+      "The screenshots mask navigation, input values, and/or table bodies; magenta areas are masks, not application UI."
+    ]
+  },
+  "navigation": {
+    "dashboard_entry": "Login > Dashboard",
+    "dashboard_tabs": [
+      "Suggested Bots",
+      "Current Script (Active)",
+      "Open Position"
+    ],
+    "observed_sidebar_routes": [
+      "Dashboard",
+      "Trade History",
+      "Trade Response",
+      "Net P&L",
+      "Strategy Tag",
+      "Plans",
+      "Panel Track",
+      "Backtest",
+      "Tech Pattern",
+      "Last Pattern",
+      "Option Chain",
+      "Description",
+      "Tickets",
+      "Release & Updates"
+    ],
+    "header_menu_labels_observed_but_not_opened": [
+      "Script Actions",
+      "Wallet Balance",
+      "Statement Ledger",
+      "All Plans",
+      "My Purchased Plans",
+      "My Profile",
+      "My Funds",
+      "My Plans",
+      "Set API Key",
+      "Change Password",
+      "API Process",
+      "Sign Out",
+      "Ticket",
+      "Announcements & Updates"
+    ],
+    "route_absence_notes": [
+      "JoinTrade was not present in the observed sidebar or the inspected dashboard navigation.",
+      "No dedicated Reports route was visible; Net P&L is a reporting-style page.",
+      "No dedicated Client Management route was visible; Client Strategy is a Tickets tab, not evidence of a complete client-management module."
+    ]
+  },
+  "modules": [
+    {
+      "name": "Dashboard",
+      "navigation_path": "Login > Dashboard",
+      "coverage_status": "verified_layout_partial_data",
+      "observed_ui": {
+        "tabs": [
+          "Suggested Bots",
+          "Current Script (Active)",
+          "Open Position"
+        ],
+        "suggested_bots_strategy_tabs": [
+          "Scalping",
+          "Option Strategy",
+          "Pattern",
+          "Golden Strategy"
+        ],
+        "open_position_strategy_tabs": [
+          "Scalping",
+          "Option",
+          "Pattern",
+          "ChartingPlatform",
+          "Golden"
+        ],
+        "states": [
+          "Suggested Bots cards appeared as loading skeletons.",
+          "Current Script showed strategy tabs and a table.",
+          "Open Position showed No Records Found during inspection."
+        ],
+        "actions": [
+          "Add Script was visible from Current Script.",
+          "No script action was activated."
+        ]
+      },
+      "forms": [],
+      "tables": [
+        {
+          "name": "Current Script",
+          "headers": [
+            "S.No",
+            "Trading",
+            "Symbol",
+            "LivePrice",
+            "Expiry Type",
+            "Scalp Type",
+            "Target Type",
+            "Unique Name",
+            "Trade Execution",
+            "Action"
+          ],
+          "pagination": "Not confirmed during application-wide discovery."
+        }
+      ],
+      "data_and_action_risk": {
+        "read_only": [
+          "Open dashboard tabs and inspect displayed cards/tables."
+        ],
+        "state_changing_or_trade_affecting_not_exercised": [
+          "Add Script",
+          "Any strategy row action",
+          "Live Trading controls"
+        ]
+      },
+      "candidate_scenarios": {
+        "positive": [
+          "Verify each dashboard tab changes the active panel and renders its expected content."
+        ],
+        "negative": [
+          "Verify empty and loading states are distinguishable and do not display stale rows."
+        ],
+        "boundary": [
+          "Verify tab switching with an empty result set and after delayed data response; do not assume row-count limits."
+        ]
+      },
+      "evidence": [
+        "audit_reports/application_discovery/dashboard.png",
+        "audit_reports/application_discovery/dashboard_suggested_bots.png",
+        "audit_reports/application_discovery/dashboard_current_script.png",
+        "audit_reports/application_discovery/dashboard_open_position.png"
+      ],
+      "confidence": "high for visible tabs/layout; partial for data because some cards were loading"
+    },
+    {
+      "name": "Current Script",
+      "navigation_path": "Dashboard > Current Script (Active)",
+      "coverage_status": "verified_strategy_tabs_partial_forms",
+      "observed_ui": {
+        "dashboard_tabs_tested": [
+          "Suggested Bots",
+          "Current Script (Active)",
+          "Open Position"
+        ],
+        "strategy_tabs": [
+          "Scalping Bot",
+          "Option Strategy Bot",
+          "Pattern Bot",
+          "ChartingPlatform Bot",
+          "Golden Strategy Bot"
+        ],
+        "tab_observations": {
+          "Scalping Bot": "10 table headers and Add Script button visible.",
+          "Option Strategy Bot": "9 strategy-specific table headers and Add Script button visible.",
+          "Pattern Bot": "Add Script button visible; No Records Found state observed.",
+          "ChartingPlatform Bot": "Signals control and View Signal cards visible; Add Script was not visible.",
+          "Golden Strategy Bot": "Add Script button visible; No Records Found state observed."
+        },
+        "search": "A Search control was visible in the existing Scalping baseline.",
+        "read_only_search_test": "A unique no-match term rendered 'Sorry, no matching records found'; route navigation restored the filter to an empty input.",
+        "pagination": "Rows-per-page options 5, 10, 25, 50, 100, and 200 were observed in the existing Scalping baseline."
+      },
+      "forms": [
+        {
+          "name": "Add Script - Scalping",
+          "source": "Reopened and inspected in the live authenticated session; no field values were recorded and no form was submitted.",
+          "live_structure_check": {
+            "route": "/#/user/newscript/scalping",
+            "visible_input_count": 21,
+            "visible_native_select_count": 7,
+            "visible_combobox_count": 12,
+            "Add_button_visible_not_clicked": true,
+            "submitted": false
+          },
+          "observed_fields": [
+            "Exchange",
+            "Instrument Type",
+            "Symbol",
+            "Expiry Type",
+            "Working Day",
+            "Target Selection",
+            "Transaction Type",
+            "Measurement Type",
+            "Hold/Exit",
+            "Increment Type",
+            "Exit Day",
+            "Trade Execution",
+            "firsttradelowerprice",
+            "firsttradehigherprice",
+            "reentryvalue",
+            "bookingvalue",
+            "lowerrange",
+            "higherrange",
+            "repeatationcount",
+            "profit",
+            "loss",
+            "lot",
+            "tradecount",
+            "stepup",
+            "incrementvalue",
+            "group",
+            "Two time-picker fields"
+          ],
+          "observed_dropdown_options": {
+            "Exchange": [
+              "NFO",
+              "NSE",
+              "MCX",
+              "BFO",
+              "BSE"
+            ],
+            "Instrument Type": [
+              "FUTIDX",
+              "FUTSTK",
+              "OPTIDX",
+              "OPTSTK"
+            ],
+            "Symbol": [
+              "BANKNIFTY",
+              "FINNIFTY",
+              "MIDCPNIFTY",
+              "NIFTY",
+              "NIFTYFPI"
+            ],
+            "Expiry Type": [
+              "Monthly",
+              "Next Month"
+            ],
+            "Working Day": [
+              "Select All",
+              "Saturday"
+            ],
+            "Target Selection": [
+              "Select Target Selection",
+              "Fixed Target",
+              "Entry Wise Target",
+              "Average Target",
+              "Entry Wise SL",
+              "Single"
+            ],
+            "Transaction Type": [
+              "Select Transaction Type",
+              "BUY",
+              "SELL"
+            ],
+            "Measurement Type": [
+              "Select Measurement Type",
+              "Percentage",
+              "Point"
+            ],
+            "Hold/Exit": [
+              "Select Hold/Exit",
+              "Hold",
+              "Exit"
+            ],
+            "Increment Type": [
+              "Select Increment Type",
+              "Addition",
+              "Multiplication"
+            ],
+            "Exit Day": [
+              "Select Exit Day",
+              "Intraday",
+              "Delivery"
+            ],
+            "Trade Execution": [
+              "Select Trade Execution",
+              "Mock Trade",
+              "Live Trade"
+            ]
+          },
+          "observed_form_actions_not_clicked": [
+            "Check PnL",
+            "Set Template",
+            "Cancel",
+            "Add"
+          ],
+          "safety_note": "Mock Trade is the required safe execution setting for any separately approved script workflow; Live Trade must remain disabled."
+        },
+        {
+          "name": "Add Script - Option Strategy",
+          "status": "Opened for structure inspection; not submitted.",
+          "live_structure_check": {
+            "route": "/#/user/newscript/option",
+            "visible_input_count": 18,
+            "visible_native_select_count": 6,
+            "visible_combobox_count": 10,
+            "Add_button_visible_not_clicked": true,
+            "submitted": false
+          }
+        },
+        {
+          "name": "Add Script - Pattern Script",
+          "status": "Opened for structure inspection; not submitted.",
+          "live_structure_check": {
+            "route": "/#/user/newscript/pattern",
+            "visible_input_count": 16,
+            "visible_native_select_count": 8,
+            "visible_combobox_count": 14,
+            "Add_button_visible_not_clicked": true,
+            "submitted": false
+          }
+        },
+        {
+          "name": "Add Script - Golden Strategy",
+          "status": "Opened for structure inspection; not submitted.",
+          "live_structure_check": {
+            "route": "/#/user/newscript/goldenstrategy",
+            "visible_input_count": 18,
+            "visible_native_select_count": 7,
+            "visible_combobox_count": 15,
+            "Add_button_visible_not_found": true,
+            "submitted": false
+          }
+        }
+      ],
+      "data_and_action_risk": {
+        "read_only": [
+          "Switch strategy tabs.",
+          "Inspect table headers, empty states, and signals."
+        ],
+        "state_changing_or_trade_affecting_not_exercised": [
+          "Add Script and form submission",
+          "Continue or Discontinue",
+          "Any row-level Action",
+          "View Signal may be read-only but was not activated.",
+          "Live Trade selection"
+        ]
+      },
+      "candidate_scenarios": {
+        "positive": [
+          "Verify strategy-tab selection updates the selected tab and corresponding table or signal panel.",
+          "Verify the Scalping Add Script form displays the existing documented fields and safe Mock Trade default/selection behavior without submitting."
+        ],
+        "negative": [
+          "Verify required-field validation using an unsubmitted form only after approval to inspect the form; do not click Add.",
+          "Verify selectors do not resolve ambiguously where duplicate IDs are present."
+        ],
+        "boundary": [
+          "Derive numeric/time boundaries from live validation constraints before testing; current discovery did not establish min/max values.",
+          "Test empty versus populated table states without creating or changing scripts."
+        ]
+      },
+      "known_prior_baseline_findings": [
+        "The existing Scalping baseline found duplicate DOM id multiSelection on the Working Day selector.",
+        "The earlier read-only audit reported unlabeled controls; re-count/revalidate before treating the count as current."
+      ],
+      "evidence": [
+        "audit_reports/application_discovery/strategy_scalping_bot.png",
+        "audit_reports/application_discovery/strategy_option_strategy_bot.png",
+        "audit_reports/application_discovery/strategy_pattern_bot.png",
+        "audit_reports/application_discovery/strategy_chartingplatform_bot.png",
+        "audit_reports/application_discovery/strategy_golden_strategy_bot.png",
+        "current_script_scalping_inventory.json"
+      ],
+      "confidence": "high for the visible strategy tabs and screenshots; existing Scalping form details are prior-baseline evidence"
+    },
+    {
+      "name": "Trade History",
+      "navigation_path": "Sidebar > Trade History",
+      "coverage_status": "verified_layout_partial_data",
+      "observed_ui": {
+        "controls": [
+          "Active",
+          "Deleted",
+          "Strategy tabs",
+          "Search Strategy / Trade textbox",
+          "From date",
+          "To date",
+          "Target Type filter observed in DOM"
+        ],
+        "strategy_tabs": [
+          "Scalping",
+          "Option Strategy",
+          "Pattern",
+          "ChartingPlatform",
+          "Golden"
+        ]
+      },
+      "forms": [],
+      "tables": [
+        {
+          "headers": [
+            "S.No",
+            "trading",
+            "symbol",
+            "LivePrice",
+            "Expiry Type",
+            "Strike Type",
+            "Scalp Type",
+            "Unique Name",
+            "Trade Execution",
+            "Action"
+          ],
+          "pagination": "Not confirmed."
+        }
+      ],
+      "data_and_action_risk": {
+        "read_only": [
+          "Open page, change strategy/filter tabs, search, and inspect results."
+        ],
+        "state_changing_or_sensitive_not_exercised": [
+          "Deleted view and row-level Action semantics are unverified; do not activate until classified."
+        ]
+      },
+      "candidate_scenarios": {
+        "positive": [
+          "Search for a known authorized test record and verify matching results without activating row actions."
+        ],
+        "negative": [
+          "Search with a non-matching term and verify a clear no-results state."
+        ],
+        "boundary": [
+          "Test date-range endpoints and reversed ranges only after the control constraints and validation response are established."
+        ]
+      },
+      "evidence": [
+        "audit_reports/application_discovery/trade_history.png"
+      ],
+      "confidence": "high for page controls and screenshot; partial for record-level behavior"
+    },
+    {
+      "name": "Trade Response",
+      "navigation_path": "Sidebar > Trade Response",
+      "coverage_status": "verified_layout_partial_data",
+      "observed_ui": {
+        "description": "Track live broker order responses, status codes and API payloads.",
+        "controls": [
+          "Active",
+          "Deleted",
+          "Five strategy tabs",
+          "From date",
+          "To date"
+        ],
+        "state": "No Records Found during inspection.",
+        "additional_widget": "SOP AI prompt/file controls were visible; not used."
+      },
+      "forms": [],
+      "tables": [
+        {
+          "headers": "Not verified because the observed view had no records."
+        }
+      ],
+      "data_and_action_risk": {
+        "read_only": [
+          "Inspect response list and date/strategy filters."
+        ],
+        "state_changing_or_sensitive_not_exercised": [
+          "Deleted control semantics and any response-row actions are unverified.",
+          "Do not enter broker payloads or upload files to the SOP AI widget."
+        ]
+      },
+      "candidate_scenarios": {
+        "positive": [
+          "Verify an authorized existing response can be found by strategy and date."
+        ],
+        "negative": [
+          "Verify empty results render clearly and do not expose stale response data."
+        ],
+        "boundary": [
+          "Test exact date boundaries after confirming accepted date format; do not fabricate broker payloads."
+        ]
+      },
+      "evidence": [
+        "audit_reports/application_discovery/trade_response.png"
+      ],
+      "confidence": "high for visible page controls; low for row details because no records were present"
+    },
+    {
+      "name": "Net P&L",
+      "navigation_path": "Sidebar > Net P&L",
+      "coverage_status": "verified_layout_partial_data",
+      "observed_ui": {
+        "controls": [
+          "Strategy tabs",
+          "From date",
+          "To date"
+        ],
+        "state": "Three table body rows were observed in the live DOM."
+      },
+      "forms": [],
+      "tables": [
+        {
+          "headers": [
+            "S.NO",
+            "UNIQUE NAME",
+            "TARGET TYPE",
+            "SYMBOL",
+            "PNL"
+          ]
+        }
+      ],
+      "data_and_action_risk": {
+        "read_only": [
+          "View P&L and filter by strategy/date."
+        ],
+        "state_changing": []
+      },
+      "candidate_scenarios": {
+        "positive": [
+          "Verify the table and displayed P&L update for each strategy and valid date range."
+        ],
+        "negative": [
+          "Verify an empty date range produces an explicit empty state."
+        ],
+        "boundary": [
+          "Exercise inclusive start/end dates and invalid/reversed ranges only after documented date constraints are confirmed."
+        ]
+      },
+      "evidence": [
+        "audit_reports/application_discovery/net_p_l.png"
+      ],
+      "confidence": "high for controls and headers; row values intentionally not retained"
+    },
+    {
+      "name": "Strategy Tag",
+      "navigation_path": "Sidebar > Strategy Tag",
+      "coverage_status": "partial_loading_state",
+      "observed_ui": {
+        "description": "Organize strategy tags, classifications and execution parameters.",
+        "state": "Cards displayed loading skeletons during screenshot and DOM inspection."
+      },
+      "forms": [],
+      "tables": [],
+      "data_and_action_risk": {
+        "read_only": [
+          "Page title and description were observed."
+        ],
+        "unknown_or_potentially_state_changing": [
+          "Card controls and any tag create/edit/delete actions were not verified."
+        ]
+      },
+      "candidate_scenarios": {
+        "positive": [
+          "After a stable load, inventory card controls and verify displayed tags without editing."
+        ],
+        "negative": [
+          "Verify a failed/empty tag response ends the loading state and reports a useful message."
+        ],
+        "boundary": [
+          "Tag length/count boundaries are unknown; inspect validation first and do not submit changes during read-only phase."
+        ]
+      },
+      "evidence": [
+        "audit_reports/application_discovery/strategy_tag.png"
+      ],
+      "confidence": "medium for page identity; low for functionality because content remained loading"
+    },
+    {
+      "name": "Plans",
+      "navigation_path": "Sidebar > Plans",
+      "coverage_status": "verified_layout_actions_unverified",
+      "observed_ui": {
+        "tabs": [
+          "SOP",
+          "AddOn"
+        ],
+        "plan_categories": [
+          "Live",
+          "Demo"
+        ],
+        "description": "Explore available subscription plans, features and pricing options."
+      },
+      "forms": [],
+      "tables": [],
+      "data_and_action_risk": {
+        "read_only": [
+          "View plan cards and switch tabs."
+        ],
+        "state_changing_not_exercised": [
+          "Purchase, billing, renewal, or plan activation controls, if present."
+        ]
+      },
+      "candidate_scenarios": {
+        "positive": [
+          "Verify plan tabs and Live/Demo cards render consistently."
+        ],
+        "negative": [
+          "Verify unavailable plan data is represented as empty/error state rather than a purchase-ready false success."
+        ],
+        "boundary": [
+          "Price/duration edge cases require confirmed plan validation rules; no purchase should be made during QA discovery."
+        ]
+      },
+      "evidence": [
+        "audit_reports/application_discovery/plans.png"
+      ],
+      "confidence": "high for visible layout; no purchase behavior tested"
+    },
+    {
+      "name": "Panel Track",
+      "navigation_path": "Sidebar > Panel Track",
+      "coverage_status": "verified_filters_partial_data",
+      "observed_ui": {
+        "controls": [
+          "From date",
+          "To date",
+          "Activity dropdown"
+        ],
+        "activity_default_visible": "All Activity",
+        "body_state": "Rows appeared as loading skeletons."
+      },
+      "forms": [],
+      "tables": [
+        {
+          "headers": [
+            "S.NO",
+            "ACTIVITY",
+            "MESSAGE",
+            "TIME",
+            "INITIATED BY",
+            "SYSTEM IP"
+          ]
+        }
+      ],
+      "data_and_action_risk": {
+        "read_only": [
+          "Inspect activity history and filters."
+        ],
+        "state_changing": []
+      },
+      "candidate_scenarios": {
+        "positive": [
+          "Verify activity/date filters refresh the activity table."
+        ],
+        "negative": [
+          "Verify empty/error responses replace skeletons with a clear status."
+        ],
+        "boundary": [
+          "Check inclusive date edges after confirming accepted date format; do not assume pagination or retention limits."
+        ]
+      },
+      "evidence": [
+        "audit_reports/application_discovery/panel_track.png"
+      ],
+      "confidence": "high for controls and headers; partial for activity data"
+    },
+    {
+      "name": "Backtest",
+      "navigation_path": "Sidebar > Backtest",
+      "coverage_status": "verified_forms_and_read_only_subviews_simulator_not_run",
+      "observed_ui": {
+        "subviews": [
+          "Option Backtesting",
+          "Strategies",
+          "Backtesting Results",
+          "Usage Logs"
+        ],
+        "option_backtesting_heading": "Standard Options Simulator",
+        "strategies_subview": {
+          "heading": "My Strategies",
+          "description": "Manage and deploy your saved Options logic.",
+          "empty_state": "No Strategies Found",
+          "navigation_action": "Go to Options Simulator"
+        },
+        "results_subview": {
+          "state": "Saved Results; No saved results."
+        },
+        "usage_logs_subview": {
+          "summary_cards": [
+            "Total Credits",
+            "Runs Used",
+            "Remaining Credits"
+          ],
+          "controls": [
+            "Filter logs...",
+            "Refresh"
+          ],
+          "table_headers": [
+            "Run ID",
+            "Strategy Name",
+            "Status",
+            "Date & Time"
+          ],
+          "state": "No execution logs found."
+        }
+      },
+      "forms": [
+        {
+          "name": "Standard Options Simulator",
+          "observed_fields": [
+            "Base Strategy",
+            "Underlying Asset",
+            "Time Origin",
+            "Starting Capital",
+            "Lot Size",
+            "Lots to Trade",
+            "Start Date",
+            "End Date",
+            "Entry Time",
+            "Exit Time",
+            "Max Trades Per Day",
+            "Target / SL Mode",
+            "SL & Target Type",
+            "Stop Loss",
+            "Target Profit"
+          ],
+          "observed_options": {
+            "Base Strategy": [
+              "Short Straddle",
+              "Long Straddle",
+              "Short Strangle",
+              "Long Strangle",
+              "Short Iron Condor",
+              "Long Iron Condor",
+              "Short Iron Butterfly",
+              "Long Iron Butterfly",
+              "Bull Call Spread",
+              "Bull Put Spread",
+              "Bear Call Spread",
+              "Bear Put Spread",
+              "Calendar Spread (Call)",
+              "Calendar Spread (Put)",
+              "Call Ratio Spread (1:2)",
+              "Put Ratio Spread (1:2)",
+              "Bull Call Ladder",
+              "Bear Put Ladder"
+            ],
+            "Underlying Asset": [
+              "NIFTY",
+              "BANKNIFTY"
+            ],
+            "Time Origin": [
+              "Weekly",
+              "NextWeek",
+              "Monthly"
+            ],
+            "Target / SL Mode": [
+              "Premium Addition (Combined)",
+              "Leg Wise (Individual)",
+              "Future"
+            ],
+            "SL & Target Type": [
+              "Pts Points",
+              "% Percentage"
+            ]
+          },
+          "primary_action": "FIRE SIMULATOR",
+          "safety_note": "Not clicked. A run may consume credits and create execution logs/results; treat as state-changing and require separate approval."
+        }
+      ],
+      "data_and_action_risk": {
+        "read_only": [
+          "Navigate simulator, strategies, saved results, and usage logs.",
+          "Use the Usage Logs filter or Refresh only after confirming refresh is a read operation."
+        ],
+        "state_changing_not_exercised": [
+          "FIRE SIMULATOR",
+          "Any save/deploy strategy action if one becomes available."
+        ]
+      },
+      "candidate_scenarios": {
+        "positive": [
+          "Verify each Backtest subview loads and its empty state/headers are coherent.",
+          "Verify simulator field dependencies and displayed strategy structure without firing a run."
+        ],
+        "negative": [
+          "Verify required-field validation in an unsubmitted simulator form only if approved.",
+          "Verify invalid date/time ordering is rejected client-side without running the simulator."
+        ],
+        "boundary": [
+          "Derive numeric/date/time boundaries from live validation and QuantEngine contract before testing.",
+          "Any actual simulation run requires explicit approval because it may consume credits or persist execution data."
+        ]
+      },
+      "network_dependency": "Page text says historical tick data comes from QuantEngine; no API response or status was captured.",
+      "evidence": [
+        "audit_reports/application_discovery/backtest.png"
+      ],
+      "evidence_gaps": [
+        "The Strategies, Backtesting Results, and Usage Logs subviews were inspected in the live DOM but do not have individually verified screenshots."
+      ],
+      "confidence": "high for simulator fields and subview labels; execution semantics inferred only from visible action and credit/log UI"
+    },
+    {
+      "name": "Tech Pattern",
+      "navigation_path": "Sidebar > Tech Pattern",
+      "coverage_status": "verified_filters_empty_state",
+      "observed_ui": {
+        "verified": [
+          "Sidebar route label and Technical Pattern heading.",
+          "Four visible selectors were present.",
+          "Candlestick Patterns and Charting Patterns were available in the type selector.",
+          "No Pattern Script Subscribed was observed."
+        ],
+        "unverified": [
+          "Dynamic specific-pattern and interval choices were not exhaustively recorded.",
+          "No result table was available in the unsubscribed empty state."
+        ]
+      },
+      "forms": [],
+      "tables": [],
+      "data_and_action_risk": {
+        "read_only": [],
+        "unknown": [
+          "All page actions and data effects require inspection before interaction."
+        ]
+      },
+      "candidate_scenarios": {
+        "positive": [
+          "After stable navigation, inventory visible read-only filters and content."
+        ],
+        "negative": [
+          "Verify the route reports load failure or empty data instead of remaining indefinitely in a spinner."
+        ],
+        "boundary": [
+          "Do not define data bounds until the actual controls and constraints are observed."
+        ]
+      },
+      "evidence": [],
+      "confidence": "high for route and visible selector/empty state; dynamic options remain partial"
+    },
+    {
+      "name": "Last Pattern",
+      "navigation_path": "Sidebar > Last Pattern",
+      "coverage_status": "verified_filters_empty_state",
+      "observed_ui": {
+        "filters": {
+          "Pattern Type": [
+            "Candlestick Patterns",
+              "Charting Patterns"
+          ],
+          "Specific Pattern": [
+            "All",
+            "Specific options were not exhaustively recorded."
+          ],
+          "Intervals": [
+            "1M",
+            "3M",
+            "5M",
+            "15M",
+            "30M",
+            "45M",
+            "1H",
+            "2H",
+            "3H",
+            "4H"
+          ]
+        },
+        "empty_states": [
+          "No Pattern Script Subscribed",
+          "No Record Found"
+        ]
+      },
+      "forms": [],
+      "tables": [],
+      "data_and_action_risk": {
+        "read_only": [
+          "Inspect pattern filters and results."
+        ],
+        "state_changing": []
+      },
+      "candidate_scenarios": {
+        "positive": [
+          "Verify interval and pattern-type filters update the displayed pattern results."
+        ],
+        "negative": [
+          "Verify both unsubscribed and subscribed-with-no-matches states are clearly distinguished."
+        ],
+        "boundary": [
+          "Verify the shortest and longest observed intervals after confirming selection behavior; do not assume additional intervals."
+        ]
+      },
+      "evidence": [
+        "audit_reports/application_discovery/last_pattern.png"
+      ],
+      "confidence": "high for visible controls and empty state"
+    },
+    {
+      "name": "Option Chain",
+      "navigation_path": "Sidebar > Option Chain",
+      "coverage_status": "verified_layout_partial_dropdown_options",
+      "observed_ui": {
+        "selectors": [
+          "Exchange",
+          "Instrument",
+          "Symbol",
+          "Expiry Date",
+          "Plan Name",
+          "Strategy Tag"
+        ],
+        "table": "CE/PE strike table was visible.",
+        "required_markers": [
+          "Plan Name",
+          "Strategy Tag"
+        ],
+        "live_structure_check": {
+          "route": "/#/user/OptionChain",
+          "visible_custom_combobox_count": 7,
+          "contract_state": "0 strikes; Loading contract details…",
+          "selected_values_recorded": false
+        },
+        "snapshot_examples": "A live screenshot displayed selected values; those values are not copied into the inventory."
+      },
+      "forms": [],
+      "tables": [
+        {
+          "headers": "Not fully captured."
+        }
+      ],
+      "data_and_action_risk": {
+        "read_only": [
+          "Change selectors to inspect chain data only after confirming selectors are non-mutating."
+        ],
+        "state_changing_or_financially_sensitive": [
+          "Any plan/tag assignment or trade controls, if present below the captured area, were not inspected."
+        ]
+      },
+      "candidate_scenarios": {
+        "positive": [
+          "Verify selected exchange/instrument/symbol/expiry combination refreshes the CE/PE chain."
+        ],
+        "negative": [
+          "Verify missing required Plan Name or Strategy Tag is handled without stale chain data."
+        ],
+        "boundary": [
+          "Verify first/last available expiry and strike only after option lists are observed; no strike bounds are assumed."
+        ]
+      },
+      "evidence": [
+        "audit_reports/application_discovery/option_chain.png"
+      ],
+      "confidence": "high for selector labels and CE/PE layout; dropdown options incomplete"
+    },
+    {
+      "name": "Description",
+      "navigation_path": "Sidebar > Description",
+      "coverage_status": "verified_tabs_partial_loading",
+      "observed_ui": {
+        "tabs": [
+          "Scalping",
+          "Option",
+          "Pattern",
+          "Indicators"
+        ],
+        "selector": "Select Scalping Type",
+        "state": "Detail cards displayed loading skeletons."
+      },
+      "forms": [],
+      "tables": [],
+      "data_and_action_risk": {
+        "read_only": [
+          "View descriptions and switch tabs."
+        ],
+        "state_changing": []
+      },
+      "candidate_scenarios": {
+        "positive": [
+          "Verify each description tab renders the corresponding strategy guidance after data loads."
+        ],
+        "negative": [
+          "Verify unavailable description data resolves to an explicit empty/error state."
+        ],
+        "boundary": [
+          "No parameter boundaries were visible; do not infer form constraints from description content."
+        ]
+      },
+      "evidence": [
+        "audit_reports/application_discovery/description.png"
+      ],
+      "confidence": "high for tabs/selector; low for details due loading skeletons"
+    },
+    {
+      "name": "Tickets",
+      "navigation_path": "Sidebar > Tickets",
+      "coverage_status": "verified_tabs_loading_state",
+      "observed_ui": {
+        "controls": [
+          "My Tickets",
+          "Add Ticket"
+        ],
+        "tabs": [
+          "Tickets",
+          "Client Strategy"
+        ],
+        "state": "Fetching bugs... remained visible."
+      },
+      "forms": [
+        {
+          "name": "Add Ticket",
+          "status": "Not opened; fields unknown."
+        }
+      ],
+      "tables": [],
+      "data_and_action_risk": {
+        "read_only": [
+          "View existing ticket list once loading completes."
+        ],
+        "state_changing_not_exercised": [
+          "Add Ticket likely creates support data; do not activate during discovery.",
+          "Client Strategy contents and effects are unknown."
+        ]
+      },
+      "candidate_scenarios": {
+        "positive": [
+          "Verify existing ticket tabs load and show ticket status/detail without modifying tickets."
+        ],
+        "negative": [
+          "Verify ticket-fetch failure ends the spinner and displays a useful error."
+        ],
+        "boundary": [
+          "Ticket length/attachment limits are unknown; inspect only after an approved non-submitting form review."
+        ]
+      },
+      "evidence": [
+        "audit_reports/application_discovery/tickets.png"
+      ],
+      "confidence": "high for visible tabs and loading text; low for underlying ticket behavior"
+    },
+    {
+      "name": "Release & Updates",
+      "navigation_path": "Sidebar > Release & Updates",
+      "coverage_status": "verified_layout_partial_loading",
+      "observed_ui": {
+        "controls": [
+          "Check for Updates"
+        ],
+        "state": "Update cards appeared as skeletons.",
+        "button_action": "Not clicked."
+      },
+      "forms": [],
+      "tables": [],
+      "data_and_action_risk": {
+        "read_only": [
+          "View release notes once loaded."
+        ],
+        "unknown_not_exercised": [
+          "Check for Updates may initiate a network/update check; its effects are unverified."
+        ]
+      },
+      "candidate_scenarios": {
+        "positive": [
+          "Verify release cards render and can be opened read-only after the data load is stable."
+        ],
+        "negative": [
+          "Verify unavailable release data produces a visible error/empty state."
+        ],
+        "boundary": [
+          "No pagination or version-boundary controls were observed."
+        ]
+      },
+      "evidence": [
+        "audit_reports/application_discovery/release_updates.png"
+      ],
+      "confidence": "high for visible page layout; low for update behavior"
+    }
+  ],
+  "cross_module_network_observations": {
+    "same_origin_resource_names_observed": [
+      "/backend/Dashboard/{account}",
+      "/backend/Traderesponse",
+      "/backend/AdminBroker",
+      "/backend/ClientStrategyTag/{account}",
+      "/backend/ChartingPlatformData/{account}",
+      "/backend/ChartAllotStretegy/{account}",
+      "/backend/GetLotSize",
+      "/backend/GetSym",
+      "/backend/GetIndicatorParams/false",
+      "/version.json"
+    ],
+    "limitations": [
+      "Account path segments are redacted as {account}.",
+      "The list is not a complete API catalog.",
+      "No response bodies, status-code mapping, or reliable one-to-one module mapping was captured."
+    ]
+  },
+  "unverified_or_not_found": [
+    {
+      "item": "JoinTrade",
+      "result": "Not visible in the observed sidebar/dashboard navigation.",
+      "certainty": "Not found in inspected navigation; existence elsewhere is unverified."
+    },
+    {
+      "item": "Dedicated Reports module",
+      "result": "No dedicated Reports route observed; Net P&L is present.",
+      "certainty": "Not found in observed sidebar."
+    },
+    {
+      "item": "Client Management module",
+      "result": "No dedicated route observed; Tickets includes a Client Strategy tab.",
+      "certainty": "Not found in observed sidebar."
+    },
+    {
+      "item": "Tech Pattern details",
+      "result": "The Technical Pattern heading, four selectors, and No Pattern Script Subscribed state were observed.",
+      "certainty": "Visible surface verified; dynamic selector options and subscribed results remain partial."
+    }
+  ],
+  "safety_classification": {
+    "read_only_observed_surfaces": [
+      "Dashboard navigation and read-only list screens",
+      "Trade History filters and list view",
+      "Trade Response list view",
+      "Net P&L",
+      "Panel Track",
+      "Last Pattern",
+      "Description",
+      "Backtest saved-results and usage-log views"
+    ],
+    "require_separate_explicit_approval": [
+      "Add Script submission",
+      "Continue, Discontinue, edit, or delete script actions",
+      "Live Trade or Live Trading controls",
+      "FIRE SIMULATOR",
+      "Purchases or plan changes",
+      "Add Ticket",
+      "API key, password, funds, profile, wallet, and account settings",
+      "Any row action whose behavior is unknown"
+    ],
+    "global_guardrails": [
+      "Keep Live Trading disabled.",
+      "Use Mock Trade only for any future separately approved script workflow.",
+      "Keep DELETE_SCRIPT_AFTER_RUN = False.",
+      "Do not create, edit, continue, or delete scripts as part of this discovery.",
+      "Do not execute JoinTrade or any real trade."
+    ]
+  }
+}

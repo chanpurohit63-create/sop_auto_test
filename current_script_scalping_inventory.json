@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-29",
+  "scope": {
+    "panel": "Current Script",
+    "strategy": "Scalping Bot",
+    "dashboard_route": "/#/user/dashboard",
+    "form_route": "/#/user/newscript/scalping"
+  },
+  "dashboard": {
+    "strategy_tabs": [
+      "Scalping Bot",
+      "Option Strategy Bot",
+      "Pattern Bot",
+      "ChartingPlatform Bot",
+      "Golden Strategy Bot"
+    ],
+    "table_headers": [
+      "S.No",
+      "Trading",
+      "Symbol",
+      "LivePrice",
+      "Expiry Type",
+      "Scalp Type",
+      "Target Type",
+      "Unique Name",
+      "Trade Execution",
+      "Action"
+    ],
+    "search_placeholder": "Search...",
+    "add_script_button": "Add Script",
+    "row_status_actions": [
+      "Continue",
+      "Discontinue"
+    ],
+    "rows_per_page": [
+      "5",
+      "10",
+      "25",
+      "50",
+      "100",
+      "200"
+    ],
+    "selected_strategy": "Scalping Bot"
+  },
+  "scalping_form": {
+    "heading": "Add Script - Scalping",
+    "react_dropdowns": [
+      {
+        "label": "Exchange",
+        "observed_options": [
+          "NFO",
+          "NSE",
+          "MCX",
+          "BFO",
+          "BSE"
+        ],
+        "dynamic": true
+      },
+      {
+        "label": "Instrument Type",
+        "observed_options": [
+          "FUTIDX",
+          "FUTSTK",
+          "OPTIDX",
+          "OPTSTK"
+        ],
+        "dynamic": true
+      },
+      {
+        "label": "Symbol",
+        "observed_options": [
+          "BANKNIFTY",
+          "FINNIFTY",
+          "MIDCPNIFTY",
+          "NIFTY",
+          "NIFTYFPI"
+        ],
+        "dynamic": true
+      },
+      {
+        "label": "Expiry Type",
+        "observed_options": [
+          "Monthly",
+          "Next Month"
+        ],
+        "dynamic": true
+      },
+      {
+        "label": "Working Day",
+        "observed_options": [
+          "Select All",
+          "Saturday"
+        ],
+        "selected_by_default": [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday"
+        ],
+        "dynamic": true
+      }
+    ],
+    "native_dropdowns": [
+      {
+        "id": "targetselection",
+        "label": "Target Selection",
+        "options": [
+          "Select Target Selection",
+          "Fixed Target",
+          "Entry Wise Target",
+          "Average Target",
+          "Entry Wise SL",
+          "Single"
+        ]
+      },
+      {
+        "id": "ttype",
+        "label": "Transaction Type",
+        "options": [
+          "Select Transaction Type",
+          "BUY",
+          "SELL"
+        ]
+      },
+      {
+        "id": "tstype",
+        "label": "Measurement Type",
+        "options": [
+          "Select Measurement Type",
+          "Percentage",
+          "Point"
+        ]
+      },
+      {
+        "id": "holdexit",
+        "label": "Hold/Exit",
+        "options": [
+          "Select Hold/Exit",
+          "Hold",
+          "Exit"
+        ]
+      },
+      {
+        "id": "incrementtype",
+        "label": "Increment Type",
+        "options": [
+          "Select Increment Type",
+          "Addition",
+          "Multiplication"
+        ]
+      },
+      {
+        "id": "exitday",
+        "label": "Exit Day",
+        "options": [
+          "Select Exit Day",
+          "Intraday",
+          "Delivery"
+        ]
+      },
+      {
+        "id": "tradeexecution",
+        "label": "Trade Execution",
+        "options": [
+          "Select Trade Execution",
+          "Mock Trade",
+          "Live Trade"
+        ]
+      }
+    ],
+    "important_fields": [
+      "firsttradelowerprice",
+      "firsttradehigherprice",
+      "reentryvalue",
+      "bookingvalue",
+      "lowerrange",
+      "higherrange",
+      "repeatationcount",
+      "profit",
+      "loss",
+      "lot",
+      "tradecount",
+      "stepup",
+      "incrementvalue",
+      "group"
+    ],
+    "time_picker_count": 2,
+    "duplicate_dom_ids": [
+      "multiSelection"
+    ],
+    "duplicate_dom_id_counts": {
+      "multiSelection": 2
+    },
+    "form_actions_observed_not_clicked": [
+      "Check PnL",
+      "Set Template",
+      "Cancel",
+      "Add"
+    ]
+  },
+  "findings": [
+    {
+      "id": "duplicate-dom-id-multiSelection",
+      "severity": "medium",
+      "description": "The Working Day selector wrapper and its input both use id=multiSelection.",
+      "expected_matches": 1,
+      "observed_matches": 2,
+      "evidence": [
+        {
+          "tag": "DIV",
+          "class": "basic-multi-select css-b62m3t-container"
+        },
+        {
+          "tag": "INPUT",
+          "role": "combobox"
+        }
+      ]
+    }
+  ],
+  "safety": {
+    "script_created": false,
+    "script_edited": false,
+    "script_continued": false,
+    "script_deleted": false,
+    "live_trading_enabled": false
+  }
+}

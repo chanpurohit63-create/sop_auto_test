@@ -12,7 +12,8 @@ from generate_history import (
 )
 from login import login
 from llm import analyze_csv
-from settings import APP_DIR, IMAGES_DIR, SELECTED_MODEL, TARGET_OFFSET
+from navigation import navigate_to_current_scripts
+from settings import APP_DIR, IMAGES_DIR, SELECTED_MODEL, STRATEGY_TAB, TARGET_OFFSET
 
 
 UNIQUE_NAME = "ANG_BANKNIFTY_mly_Ft_042128"
@@ -26,6 +27,7 @@ FAILURE_SCREENSHOT = IMAGES_DIR / "existing_history_failure.png"
 
 
 def _verify_existing_script(page) -> None:
+    navigate_to_current_scripts(page, STRATEGY_TAB)
     row = _find_script_row(page, UNIQUE_NAME)
     _, name_column, execution_column = _dashboard_table(page)
     cells = row.locator("td")

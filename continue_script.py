@@ -1,6 +1,7 @@
 import re
 from playwright.sync_api import expect
-from settings import IMAGES_DIR
+from navigation import navigate_to_current_scripts
+from settings import IMAGES_DIR, STRATEGY_TAB
 def _dashboard_table(page):
     for table in page.locator("table").all():
         headers = [
@@ -67,8 +68,14 @@ def _verify_mock_trade(row, trade_execution_column: int, unique_name: str) -> No
     print(f"Verified {unique_name} uses {execution_mode}.")
 
 
-def continue_script(page, unique_name: str, wait_seconds: int) -> None:
+def continue_script(
+    page,
+    unique_name: str,
+    wait_seconds: int,
+    strategy_name: str = STRATEGY_TAB,
+) -> None:
     try:
+        navigate_to_current_scripts(page, strategy_name)
         row = _find_script_row(page, unique_name)
         _, _, trade_execution_column = _dashboard_table(page)
         _verify_mock_trade(row, trade_execution_column, unique_name)
