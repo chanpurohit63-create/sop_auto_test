@@ -332,6 +332,30 @@ class DeleteScriptTests(unittest.TestCase):
         confirm_button.click.assert_called_once()
         ok_button.click.assert_called_once_with(timeout=2000)
 
+    def test_post_action_wait_timer_applies_only_at_or_after_3pm_ist(self):
+        from datetime import datetime
+        import settings
+
+        before_3pm = datetime(2026, 12, 29, 14, 59, 59, tzinfo=settings.IST)
+        at_3pm = datetime(2026, 12, 29, 15, 0, 0, tzinfo=settings.IST)
+        after_3pm = datetime(2026, 12, 29, 17, 47, 0, tzinfo=settings.IST)
+
+        self.assertEqual(settings.post_action_wait_seconds(before_3pm), 0)
+        self.assertEqual(settings.post_action_wait_seconds(at_3pm), 30)
+        self.assertEqual(settings.post_action_wait_seconds(after_3pm), 30)
+
+        page = MagicMock()
+        with patch.object(settings, "post_action_wait_seconds", return_value=30):
+            waited = settings.wait_after_script_action(page, "delete")
+        self.assertEqual(waited, 30)
+        page.wait_for_timeout.assert_called_once_with(30000)
+
+        page_morning = MagicMock()
+        with patch.object(settings, "post_action_wait_seconds", return_value=0):
+            waited = settings.wait_after_script_action(page_morning, "delete")
+        self.assertEqual(waited, 0)
+        page_morning.wait_for_timeout.assert_not_called()
+
     def test_fails_if_script_still_present_after_delete(self):
         target_name = "YAS_NIFTY_mly_Ft_123456"
         row, _ = _make_row(

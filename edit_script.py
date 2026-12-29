@@ -11,7 +11,7 @@ from delete_script import (
     _open_action_menu,
 )
 from navigation import navigate_to_current_scripts
-from settings import IMAGES_DIR, STRATEGY_TAB
+from settings import IMAGES_DIR, STRATEGY_TAB, wait_after_script_action
 
 
 EDIT_URL = re.compile(r".*/#/user/newscript/scalping/.+$")
@@ -250,6 +250,7 @@ def _submit_edit_form(page) -> None:
 
     page.wait_for_url(DASHBOARD_URL, timeout=15000)
     page.wait_for_load_state("networkidle")
+    wait_after_script_action(page, "update")
 
 
 def _continue_row_after_edit(
@@ -276,6 +277,7 @@ def _continue_row_after_edit(
         print(f"Clicking Discontinue to activate (Continue) {unique_name}.")
         discontinue_button.click()
         _confirm_action(page)
+        wait_after_script_action(page, "continue")
 
         row = _find_script_row(page, unique_name)
         if verify_mock_trade:

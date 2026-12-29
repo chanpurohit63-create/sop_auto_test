@@ -80,11 +80,13 @@ class EditScriptTests(unittest.TestCase):
         dialog_locator.first = dialog
         page.locator.return_value = dialog_locator
 
-        edit_module._submit_edit_form(page)
+        with patch.object(edit_module, "wait_after_script_action") as mock_wait:
+            edit_module._submit_edit_form(page)
 
         update_button.click.assert_called_once()
         ok_button.click.assert_called_once_with(timeout=2000)
         page.wait_for_url.assert_called_once_with(edit_module.DASHBOARD_URL, timeout=15000)
+        mock_wait.assert_called_once_with(page, "update")
 
     def test_edit_script_happy_path_reports_mismatch_and_continues(self):
         target_name = "YAS_NIFTY_mly_Ft_192337"

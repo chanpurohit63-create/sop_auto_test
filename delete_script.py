@@ -10,7 +10,7 @@ from navigation import (
     _select_strategy_tab,
     navigate_to_current_scripts,
 )
-from settings import IMAGES_DIR, STRATEGY_TAB
+from settings import IMAGES_DIR, STRATEGY_TAB, wait_after_script_action
 
 
 CONTINUE_BUTTON_PATTERN = re.compile(r"^Continue$", re.I)
@@ -166,7 +166,9 @@ def _assert_script_deleted(
     strategy_name: str = STRATEGY_TAB,
     *,
     max_attempts: int = 3,
+    post_action_wait: int | None = None,
 ) -> None:
+    wait_after_script_action(page, "delete", post_action_wait)
     # Reload because the Dashboard SPA keeps showing the deleted row until re-fetched,
     # and allow brief backend propagation lag after POST /backend/Squareoff.
     for attempt in range(1, max_attempts + 1):
@@ -210,6 +212,7 @@ def _ensure_discontinue_state(
         )
         continue_button.click()
         _confirm_action(page)
+        wait_after_script_action(page, "continue/discontinue")
 
         row = _find_script_row(page, unique_name)
         if verify_mock_trade:

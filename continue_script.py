@@ -1,7 +1,7 @@
 import re
 from playwright.sync_api import expect
 from navigation import navigate_to_current_scripts
-from settings import IMAGES_DIR, STRATEGY_TAB
+from settings import IMAGES_DIR, STRATEGY_TAB, wait_after_script_action
 def _dashboard_table(page):
     for table in page.locator("table").all():
         headers = [
@@ -93,6 +93,7 @@ def continue_script(
             print(f"Verified exact row for {unique_name}; clicking Discontinue.")
             discontinue_button.click()
             _confirm_action(page)
+            wait_after_script_action(page, "continue")
 
             row = _find_script_row(page, unique_name)
             _, _, trade_execution_column = _dashboard_table(page)
