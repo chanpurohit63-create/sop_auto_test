@@ -52,6 +52,12 @@ from scalping_bug_hunter import (
     _select_required_dropdown,
     check_live_trading_disabled,
 )
+from script_quota_recovery import (
+    DEFAULT_REQUEST_AMOUNT,
+    QuotaRecoveryResult,
+    handle_no_script_quota,
+    is_no_script_quota_error,
+)
 from settings import APP_DIR, IMAGES_DIR, SELECTED_MODEL, STRATEGY_TAB
 from utils.history_parser import TradeRecord, parse_dicts
 from utils.report_generator import TestCaseReport, write_reports
@@ -95,6 +101,106 @@ class CreatedScript:
     target_points: Decimal
     sl_points: Decimal
     fields_applied: dict[str, str]
+
+
+class _QuotaBlockedError(RuntimeError):
+    """Raised when Add Script is blocked by a no-script quota error."""
+
+    def __init__(self, result: QuotaRecoveryResult) -> None:
+        super().__init__(result.note or result.action_taken)
+        self.result = result
+
+
+def _read_visible_quota_message(page) -> str:
+    """Read any visible SweetAlert popup or toast notification text."""
+    for selector in (
+        ".swal2-popup:visible",
+        '[role="alert"]:visible',
+        '[role="status"]:visible',
+        ".Toastify__toast:visible",
+    ):
+        locator = page.locator(selector)
+        try:
+            count = locator.count()
+            for idx in range(count):
+                text = locator.nth(idx).inner_text().strip()
+                if is_no_script_quota_error(text):
+                    return text
+        except Exception:
+            continue
+    return ""
+
+
+def _open_add_script_with_quota_recovery(
+    page,
+    *,
+    case_id: str,
+    cases: list[TestCaseReport],
+    request_amount: Decimal = DEFAULT_REQUEST_AMOUNT,
+    addon_plan_name: str | None = None,
+    allow_fund_request: bool = False,
+    allow_plan_purchase: bool = False,
+) -> None:
+    """Open Add Script - Scalping; run quota recovery if a no-script popup blocks it."""
+    try:
+        open_add_script_form(page, STRATEGY_TAB)
+        return
+    except Exception:
+        quota_msg = _read_visible_quota_message(page)
+        if not quota_msg:
+            raise
+
+    print(f"[{case_id}] Quota error detected: {quota_msg!r}. Running quota recovery...")
+    _dismiss_result_dialog(page)
+    recovery = handle_no_script_quota(
+        page,
+        quota_msg,
+        request_amount=request_amount,
+        addon_plan_name=addon_plan_name,
+        allow_fund_request=allow_fund_request,
+        allow_plan_purchase=allow_plan_purchase,
+    )
+    quota_status = (
+        "PASS"
+        if recovery.action_taken == "PLAN_PURCHASED"
+        else ("FAIL" if recovery.action_taken == "BALANCE_UNREADABLE" else "BLOCKED")
+    )
+    cases.append(
+        TestCaseReport(
+            test_case_id=f"LIVE-QUOTA-{case_id}",
+            scenario="No-script quota recovery (My Plans -> My Funds -> Add Money / AddOn Buy)",
+            preconditions=f"Triggered by popup: {quota_msg}",
+            steps=[
+                "Open Profile -> My Plans (check Active plan)",
+                "Open Profile -> My Funds (check balance)",
+                "Gate Add Money / AddOn Buy per CLI flags",
+            ],
+            expected_result="Active plan verified and quota resolved (or cleanly gated).",
+            actual_result=f"{recovery.action_taken}: {recovery.note}",
+            status=quota_status,
+            bug_description="" if quota_status == "PASS" else recovery.note,
+            screenshot_path=recovery.screenshot_path,
+            diagnostics={
+                "has_active_plan": recovery.has_active_plan,
+                "plan_summary": recovery.plan_summary,
+                "available_balance": (
+                    None
+                    if recovery.available_balance is None
+                    else str(recovery.available_balance)
+                ),
+                "amount_requested": (
+                    None
+                    if recovery.amount_requested is None
+                    else str(recovery.amount_requested)
+                ),
+            },
+        )
+    )
+    if recovery.action_taken == "PLAN_PURCHASED":
+        print(f"[{case_id}] AddOn plan purchased; retrying Add Script.")
+        open_add_script_form(page, STRATEGY_TAB)
+        return
+    raise _QuotaBlockedError(recovery)
 
 
 def _set_input_if_visible(page, selector: str, value: str) -> bool:
@@ -183,17 +289,46 @@ def create_and_continue_strategies(
     sl_points: Decimal,
     cases: list[TestCaseReport],
     findings: list[BugFinding],
+    request_amount: Decimal = DEFAULT_REQUEST_AMOUNT,
+    addon_plan_name: str | None = None,
+    allow_fund_request: bool = False,
+    allow_plan_purchase: bool = False,
 ) -> list[CreatedScript]:
     dashboard = DashboardPage(page)
     created: list[CreatedScript] = []
+    quota_blocked_reason: str | None = None
 
     for strategy_name in strategies:
         case_id = f"LIVE-ADD-{re.sub(r'[^A-Z0-9]+', '_', strategy_name.upper()).strip('_')}"
+        if quota_blocked_reason is not None:
+            cases.append(
+                TestCaseReport(
+                    test_case_id=case_id,
+                    scenario=f"Create & Continue Mock Trade Scalping script ({strategy_name})",
+                    preconditions="Live Trading Off; Mock Trade enforced.",
+                    steps=["Skipped due to unresolved script quota block on earlier strategy."],
+                    expected_result="Script created as Mock Trade and active (Continue).",
+                    actual_result=quota_blocked_reason,
+                    status="BLOCKED",
+                    bug_description=quota_blocked_reason,
+                )
+            )
+            print(f"[{case_id}] BLOCKED: {quota_blocked_reason}")
+            continue
+
         api_events: list[dict[str, Any]] = []
         detach = _attach_observers(page, case_id, findings, api_events)
         try:
             check_live_trading_disabled(page)
-            open_add_script_form(page, STRATEGY_TAB)
+            _open_add_script_with_quota_recovery(
+                page,
+                case_id=case_id,
+                cases=cases,
+                request_amount=request_amount,
+                addon_plan_name=addon_plan_name,
+                allow_fund_request=allow_fund_request,
+                allow_plan_purchase=allow_plan_purchase,
+            )
             _select_expiry(page, "Monthly")
             _select_required_dropdown(page, "#targetselection", strategy_name, "Target Selection")
             page.wait_for_timeout(400)
@@ -284,6 +419,22 @@ def create_and_continue_strategies(
                 )
             )
             print(f"[{case_id}] PASS: {unique_name} (fields={applied})")
+        except _QuotaBlockedError as quota_err:
+            quota_blocked_reason = f"{quota_err.result.action_taken}: {quota_err.result.note}"
+            cases.append(
+                TestCaseReport(
+                    test_case_id=case_id,
+                    scenario=f"Create & Continue Mock Trade Scalping script ({strategy_name})",
+                    preconditions="Live Trading Off; Mock Trade enforced.",
+                    steps=["Open Add Script - Scalping", "Trigger quota recovery"],
+                    expected_result="Script created and active.",
+                    actual_result=quota_blocked_reason,
+                    status="BLOCKED",
+                    bug_description=quota_blocked_reason,
+                    screenshot_path=quota_err.result.screenshot_path,
+                )
+            )
+            print(f"[{case_id}] BLOCKED: {quota_blocked_reason}")
         except Exception as error:
             shot = _capture_shot(page, f"{case_id}_fail")
             cases.append(
@@ -707,6 +858,27 @@ def main() -> None:
     parser.add_argument("--wait-seconds", type=int, default=600)
     parser.add_argument("--cleanup", action="store_true", help="Delete ONLY the test scripts created in this run.")
     parser.add_argument("--skip-other-forms", action="store_true", help="Skip Option/Pattern/Golden read-only audits.")
+    parser.add_argument(
+        "--request-amount",
+        type=Decimal,
+        default=DEFAULT_REQUEST_AMOUNT,
+        help="Add Money request amount in Rs when quota is blocked and balance is 0 (default: 1500).",
+    )
+    parser.add_argument(
+        "--addon-plan",
+        default=None,
+        help="Optional AddOn plan name to target if buying a plan on quota block.",
+    )
+    parser.add_argument(
+        "--allow-fund-request",
+        action="store_true",
+        help="Explicitly allow submitting an Add Money request when balance is 0.",
+    )
+    parser.add_argument(
+        "--allow-plan-purchase",
+        action="store_true",
+        help="Explicitly allow clicking Buy and confirming an AddOn plan when active plan + balance > 0.",
+    )
     parser.add_argument("--headed", action="store_true", help="Run Chromium in visible mode.")
     parser.add_argument("--dry-run", action="store_true", help="Show execution plan without logging in.")
     args = parser.parse_args()
@@ -717,6 +889,11 @@ def main() -> None:
         print(f"  Strategies ({len(strategies)}): {strategies}")
         print(f"  Side: {args.side} | Target: {args.target} pts | SL: {args.sl} pts | Mode: Mock Trade")
         print(f"  Wait window: {args.wait_seconds}s (with read-only module & form bug hunt)")
+        print(
+            f"  Quota recovery: allow_fund_request={args.allow_fund_request}, "
+            f"allow_plan_purchase={args.allow_plan_purchase}, "
+            f"request_amount={args.request_amount}, addon_plan={args.addon_plan!r}"
+        )
         print(f"  Cleanup created scripts: {args.cleanup}")
         return
 
@@ -739,6 +916,10 @@ def main() -> None:
                 sl_points=args.sl,
                 cases=cases,
                 findings=findings,
+                request_amount=args.request_amount,
+                addon_plan_name=args.addon_plan,
+                allow_fund_request=args.allow_fund_request,
+                allow_plan_purchase=args.allow_plan_purchase,
             )
             run_readonly_checks_during_wait(
                 page,

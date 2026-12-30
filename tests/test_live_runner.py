@@ -1,10 +1,13 @@
 """Offline tests for the live Scalping QA orchestrator validation helpers."""
 
 from decimal import Decimal
+from unittest.mock import MagicMock, patch
 
 import pytest
 
+import run_live_scalping_qa as runner
 from run_live_scalping_qa import CreatedScript, validate_generated_records
+from script_quota_recovery import QuotaRecoveryResult
 
 
 pytestmark = pytest.mark.offline
@@ -94,3 +97,78 @@ def test_validate_generated_records_catches_wrong_target_and_blocks_missing_qty(
     by_prefix = {r.test_case_id.split("-")[1]: r for r in reports}
     assert by_prefix["TSL"].status == "FAIL"
     assert by_prefix["PNL"].status == "BLOCKED"
+
+
+def test_quota_recovery_blocks_when_purchase_gated():
+    page = MagicMock()
+    cases = []
+    recovery = QuotaRecoveryResult(
+        error_detected=True,
+        action_taken="PLAN_PURCHASE_BLOCKED",
+        has_active_plan=True,
+        available_balance=Decimal("2000"),
+        note="allow_plan_purchase=False",
+    )
+    with (
+        patch.object(runner, "open_add_script_form", side_effect=AssertionError("URL timeout")),
+        patch.object(runner, "_read_visible_quota_message", return_value="You don't have script"),
+        patch.object(runner, "_dismiss_result_dialog"),
+        patch.object(runner, "handle_no_script_quota", return_value=recovery) as mock_recover,
+    ):
+        with pytest.raises(runner._QuotaBlockedError):
+            runner._open_add_script_with_quota_recovery(
+                page, case_id="LIVE-ADD-FIXED_TARGET", cases=cases
+            )
+
+    mock_recover.assert_called_once()
+    assert len(cases) == 1
+    assert cases[0].test_case_id == "LIVE-QUOTA-LIVE-ADD-FIXED_TARGET"
+    assert cases[0].status == "BLOCKED"
+
+
+def test_quota_recovery_retries_open_form_after_plan_purchased():
+    page = MagicMock()
+    cases = []
+    recovery = QuotaRecoveryResult(
+        error_detected=True,
+        action_taken="PLAN_PURCHASED",
+        has_active_plan=True,
+        available_balance=Decimal("2000"),
+        note="Confirmed",
+    )
+    with (
+        patch.object(
+            runner,
+            "open_add_script_form",
+            side_effect=[AssertionError("URL timeout"), None],
+        ) as mock_open,
+        patch.object(runner, "_read_visible_quota_message", return_value="You don't have script"),
+        patch.object(runner, "_dismiss_result_dialog"),
+        patch.object(runner, "handle_no_script_quota", return_value=recovery),
+    ):
+        runner._open_add_script_with_quota_recovery(
+            page,
+            case_id="LIVE-ADD-FIXED_TARGET",
+            cases=cases,
+            allow_plan_purchase=True,
+        )
+
+    assert mock_open.call_count == 2
+    assert cases[0].status == "PASS"
+
+
+def test_non_quota_error_reraises_without_calling_recovery():
+    page = MagicMock()
+    cases = []
+    with (
+        patch.object(runner, "open_add_script_form", side_effect=RuntimeError("boom")),
+        patch.object(runner, "_read_visible_quota_message", return_value=""),
+        patch.object(runner, "handle_no_script_quota") as mock_recover,
+    ):
+        with pytest.raises(RuntimeError, match="boom"):
+            runner._open_add_script_with_quota_recovery(
+                page, case_id="LIVE-ADD-FIXED_TARGET", cases=cases
+            )
+
+    mock_recover.assert_not_called()
+    assert cases == []
