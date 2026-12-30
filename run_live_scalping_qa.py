@@ -131,6 +131,19 @@ def _read_visible_quota_message(page) -> str:
     return ""
 
 
+def _is_add_success_response(dialog_text: str, api_events: list[dict[str, Any]]) -> bool:
+    """Detect successful script creation even before the SPA finishes redirecting."""
+    lower = (dialog_text or "").casefold()
+    if "script added" in lower or "added successfully" in lower:
+        return True
+    return any(
+        "scalpingaddscript" in event.get("endpoint", "").casefold()
+        and event.get("status", 0) < 400
+        and event.get("api_status") is True
+        for event in api_events
+    )
+
+
 def _open_add_script_with_quota_recovery(
     page,
     *,
@@ -357,7 +370,12 @@ def create_and_continue_strategies(
                 except Exception:
                     dialog_text = ""
 
-            if not DASHBOARD_URL.fullmatch(str(page.url)):
+            succeeded = _is_add_success_response(dialog_text, api_events)
+            if succeeded:
+                _dismiss_result_dialog(page)
+                expect(page).to_have_url(DASHBOARD_URL, timeout=15000)
+
+            if not succeeded and not DASHBOARD_URL.fullmatch(str(page.url)):
                 shot = _capture_shot(page, f"{case_id}_blocked")
                 _dismiss_result_dialog(page)
                 cases.append(
@@ -383,7 +401,8 @@ def create_and_continue_strategies(
                 print(f"[{case_id}] BLOCKED: {dialog_text.strip() or page.url}")
                 continue
 
-            _dismiss_result_dialog(page)
+            if not succeeded:
+                _dismiss_result_dialog(page)
             navigate_to_current_scripts(page, STRATEGY_TAB)
             row = _find_script_row(page, unique_name)
             _, _, exec_col = _dashboard_table(page)

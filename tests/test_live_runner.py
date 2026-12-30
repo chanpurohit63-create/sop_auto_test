@@ -172,3 +172,12 @@ def test_non_quota_error_reraises_without_calling_recovery():
 
     mock_recover.assert_not_called()
     assert cases == []
+
+
+def test_is_add_success_response_detects_popup_and_api_before_redirect():
+    assert runner._is_add_success_response("Script Added !\nScript has been added successfully\nOK", []) is True
+    assert runner._is_add_success_response(
+        "",
+        [{"endpoint": "/backend/ScalpingAddscript", "status": 200, "api_status": True}],
+    ) is True
+    assert runner._is_add_success_response("Warning ! Exit Time should be greater", []) is False
