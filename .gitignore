@@ -14,5 +14,6 @@ existing_history*.csv
 scalping_strategy_discovery.json
 images/
 audit_reports/
+reports/
 current_script_scalping_latest.json
 application_readonly_latest.json

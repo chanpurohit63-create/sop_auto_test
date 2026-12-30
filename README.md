@@ -97,6 +97,24 @@ Run offline regression tests without logging in:
 python -m unittest discover -v
 ```
 
+Run the reusable offline trade validators and generate HTML/JSON test reports:
+
+```powershell
+python -m pytest -q
+```
+
+Pytest writes `reports/report.html` and `reports/report.json` (ignored by Git).
+The SC-004 browser workflow is skipped unless `SOPTOOLS_ENABLE_LIVE_MOCK_TRADE=1`
+is explicitly set. Do not set that variable unless a live Mock Trade run has
+been authorized; no real broker orders are part of the offline suite.
+
+The 10-row historical baseline CSV is not checked into this workspace. Place
+the authorized, sanitized records at `historical_baseline.csv` to load it with
+`utils.test_data.load_historical_baseline`; the loader rejects any file that
+does not contain exactly 10 trade rows. Tests that reproduce the documented
+summary totals use explicitly synthetic values and are not represented as
+historical trade evidence.
+
 ## Notes
 
 - The workflow is designed around the external Tradestreet SOPTools web app and may require valid credentials and a live market session.

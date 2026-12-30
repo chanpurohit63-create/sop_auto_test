@@ -1,10 +1,17 @@
 import datetime
+import os
 import re
+
+import pytest
 from playwright.sync_api import sync_playwright, expect
 
 from settings import IMAGES_DIR
 
 
+@pytest.mark.skipif(
+    os.environ.get("SOPTOOLS_ENABLE_LIVE_MOCK_TRADE") != "1",
+    reason="Live Mock Trade test requires explicit SOPTOOLS_ENABLE_LIVE_MOCK_TRADE=1 authorization.",
+)
 def test_sc004_optidx_nifty_scalping():
     with sync_playwright() as p:
         # 1. Launch Browser
