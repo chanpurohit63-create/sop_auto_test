@@ -55,6 +55,7 @@ from scalping_bug_hunter import (
 from settings import APP_DIR, IMAGES_DIR, SELECTED_MODEL, STRATEGY_TAB
 from utils.history_parser import TradeRecord, parse_dicts
 from utils.report_generator import TestCaseReport, write_reports
+from utils.scalping_rules import validate_strategy_rules
 from utils.trade_validator import (
     build_execution_diagnostic,
     compute_trade_summary,
@@ -544,6 +545,30 @@ def validate_generated_records(
                 actual_result=cxl.summary,
                 status="PASS" if cxl.passed else "FAIL",
                 bug_description=str(cxl.mismatches) if cxl.mismatches else "",
+            )
+        )
+
+    if executed:
+        rule_res = validate_strategy_rules(
+            script.strategy_name,
+            parsed,
+            trade_side=script.trade_side,
+            target_offset=script.target_points,
+            sl_offset=script.sl_points,
+            measurement_type="Point",
+            is_option=True,
+        )
+        reports.append(
+            TestCaseReport(
+                test_case_id=f"VAL-RULE-{script.unique_name}",
+                scenario=f"Strategy-logic rule check ({script.strategy_name})",
+                preconditions=f"Official SOPTools rules for {script.strategy_name} ({script.trade_side}).",
+                steps=["Group executed legs", "Check strategy-specific Target/SL/Re-entry/Avg invariants"],
+                expected_result=f"All {script.strategy_name} invariants satisfied.",
+                actual_result=rule_res.summary,
+                status="PASS" if rule_res.passed else "FAIL",
+                bug_description=str(rule_res.mismatches) if rule_res.mismatches else "",
+                diagnostics={**rule_res.details, "warnings": rule_res.warnings},
             )
         )
 
